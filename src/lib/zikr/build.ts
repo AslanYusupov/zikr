@@ -1,5 +1,5 @@
 import { fetchNewest, fetchShellHtml } from "./mirror";
-export const APP_BUILD = "20261128-1";
+export const APP_BUILD = "20261130-1";
 
 const TRIED_KEY = "zikr-update-tried";
 
