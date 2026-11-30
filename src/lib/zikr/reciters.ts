@@ -1,5 +1,5 @@
 import type { LangId } from "./types";
-import { ayahFile } from "./ayah-audio";
+import { ayahFile, remoteAyahUrls } from "./ayah-audio";
 
 type Line = Record<LangId, string>;
 
@@ -41,7 +41,11 @@ const READERS: Reciter[] = [
       "Mescid-i Haram imamı. Murattal. Hafs rivayeti.",
       "امامِ مسجد الحرام۔ مرتل۔ روایت حفص۔",
     ),
-    files: (n) => [github("zikr-quran-audio", "quran-dosari", `${pad(n)}.mp3`)],
+    files: (n) => [
+      `https://server11.mp3quran.net/yasser/${pad(n)}.mp3`,
+      `https://server6.mp3quran.net/yasser/${pad(n)}.mp3`,
+      github("zikr-quran-audio", "quran-dosari", `${pad(n)}.mp3`),
+    ],
     ayahs: () => [],
   },
   {
@@ -56,8 +60,12 @@ const READERS: Reciter[] = [
       "Murattal. Hafs rivayeti.",
       "مرتل۔ روایت حفص عن عاصم۔",
     ),
-    files: (n) => [github("zikr-quran-afasy", "quran-afasy", `afasy-${pad(n)}.mp3`)],
-    ayahs: (s, a) => [`/api/ayah/${ayahFile(s, a)}`],
+    files: (n) => [
+      `https://server8.mp3quran.net/afs/${pad(n)}.mp3`,
+      `https://server6.mp3quran.net/afs/${pad(n)}.mp3`,
+      github("zikr-quran-afasy", "quran-afasy", `afasy-${pad(n)}.mp3`),
+    ],
+    ayahs: (s, a) => [`/api/ayah/${ayahFile(s, a)}`, ...remoteAyahUrls(s, a)],
   },
   {
     id: "sudais",
@@ -191,7 +199,11 @@ const READERS: Reciter[] = [
       "Murattal. Hafs rivayeti.",
       "مرتل۔ روایت حفص عن عاصم۔",
     ),
-    files: (n) => [github("zikr-quran-luhaydan", "quran-luhaydan", `${pad(n)}.mp3`)],
+    files: (n) => [
+      `https://server8.mp3quran.net/lhdan/${pad(n)}.mp3`,
+      `https://server11.mp3quran.net/lhdan/${pad(n)}.mp3`,
+      github("zikr-quran-luhaydan", "quran-luhaydan", `${pad(n)}.mp3`),
+    ],
     ayahs: () => [],
   },
 ];
