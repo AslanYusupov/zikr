@@ -405,7 +405,7 @@ export function useWorldSync(hydrated: boolean) {
         return;
       }
       const beatOnly = !changed;
-      const job = fetch(`/api/rating?open=${Date.now()}`, {
+      const job = fetch("/board", {
         method: "POST",
         headers: { "content-type": "application/json" },
         cache: "no-store",

@@ -41,6 +41,7 @@ const RATING_CACHE = "zikr-rating-v1";
 
 type RatingCache = {
   at: number;
+  day: string;
   ownTotal: number;
   world: WorldRow[];
   worldRank: number | null;
@@ -61,6 +62,7 @@ function readRatingCache(): RatingCache | null {
     if (!data || typeof data.at !== "number" || !Array.isArray(data.world)) return null;
     return {
       at: data.at,
+      day: typeof data.day === "string" ? data.day : "",
       ownTotal: typeof data.ownTotal === "number" ? data.ownTotal : 0,
       world: data.world,
       worldRank: typeof data.worldRank === "number" ? data.worldRank : null,
@@ -102,6 +104,17 @@ function liftRows<T extends { id: string; rank: number; hidden?: boolean }>(
   return placed.map((row, index) => ({ ...row, rank: index + 1 }));
 }
 
+function withMyDay(rows: PresenceRow[] | null, id: string, today: number, country: string): PresenceRow[] | null {
+  if (today <= 0 || !/^\d{8}$/.test(id) || HIDDEN_RATING_IDS.has(id)) return rows;
+  const list = (rows ?? []).filter((row) => row.id !== id);
+  const prev = (rows ?? []).find((row) => row.id === id);
+  const value = Math.max(today, prev && !prev.hidden ? prev.value : 0);
+  list.push({ id, country, value, rank: 0 });
+  const open = list.filter((row) => !row.hidden).sort((a, b) => b.value - a.value || a.id.localeCompare(b.id));
+  let at = 0;
+  return list.map((row) => (row.hidden ? row : open[at++]!)).map((row, index) => ({ ...row, rank: index + 1 }));
+}
+
 function shown<T extends { id: string; total?: number; value?: number; hidden?: boolean; rank?: number }>(rows: T[] | null | undefined): T[] {
   const kept = (rows ?? []).filter((row) => {
     if (HIDDEN_RATING_IDS.has(row.id)) return false;
@@ -128,7 +141,9 @@ export function RatingView() {
   const listed = useZikr((s) => s.publicBoard);
   const total = useZikr((s) => s.total);
   const lang = useZikr((s) => s.lang);
+  const country = useZikr((s) => s.country);
   const saved = useSavedRating();
+  const sameDay = saved?.day === todayKey();
   const bag = useRef<RatingCache | null>(saved);
   const [world, setWorld] = useState<WorldRow[] | null>(saved ? shown(saved.world) : null);
   const [worldRank, setWorldRank] = useState<number | null>(saved?.worldRank ?? null);
@@ -136,8 +151,8 @@ export function RatingView() {
   const [baseTotal, setBaseTotal] = useState(saved?.ownTotal ?? 0);
   const [online, setOnline] = useState<number | null>(saved?.online ?? null);
   const [allTaps, setAllTaps] = useState<number | null>(saved?.allTaps ?? null);
-  const [live, setLive] = useState<PresenceRow[] | null>(saved ? shown(saved.live) : null);
-  const [daily, setDaily] = useState<PresenceRow[] | null>(saved ? shown(saved.daily) : null);
+  const [live, setLive] = useState<PresenceRow[] | null>(saved && sameDay ? shown(saved.live) : null);
+  const [daily, setDaily] = useState<PresenceRow[] | null>(saved && sameDay ? shown(saved.daily) : null);
   const [dailyRank, setDailyRank] = useState<number | null>(saved?.dailyRank ?? null);
   const [guests, setGuests] = useState<Invitee[] | null>(saved ? shown(saved.guests) : null);
   const [maskMine, setMaskMine] = useState(false);
@@ -171,6 +186,7 @@ export function RatingView() {
     const ownTotal = fresh ? useZikr.getState().total : (prev?.ownTotal ?? useZikr.getState().total);
     const next: RatingCache = {
       at: fresh ? Date.now() : (prev?.at ?? Date.now()),
+      day: todayKey(),
       ownTotal,
       world: patch.world ?? prev?.world ?? [],
       worldRank: patch.worldRank === undefined ? (prev?.worldRank ?? null) : patch.worldRank,
@@ -244,7 +260,7 @@ export function RatingView() {
         }
         if (down && !stop) window.setTimeout(() => { if (!stop && document.visibilityState === "visible") load(); }, 3000);
       };
-      fetch(`/api/rating?id=${publicId}&day=${day}&open=${Date.now()}`, { cache: "no-store", signal: ctrl.signal })
+      fetch(`/board?id=${publicId}&day=${day}`, { cache: "no-store", signal: ctrl.signal })
         .then(async (res) => {
           const body = (await res.json().catch(() => null)) as {
             ok?: boolean;
@@ -342,7 +358,12 @@ export function RatingView() {
   const tapsShown = allTaps == null ? null : allTaps + Math.max(0, total - baseTotal);
   const reveal = listed || today >= 10_000;
   const worldShown = liftRows(world, publicId, (row) => row.total, (row, value) => ({ ...row, total: value }), total, reveal);
-  const dailyShown = liftRows(daily, publicId, (row) => row.value, (row, value) => ({ ...row, value }), today, reveal);
+  const dailyShown = withMyDay(
+    liftRows(daily, publicId, (row) => row.value, (row, value) => ({ ...row, value }), today, reveal),
+    publicId,
+    today,
+    country,
+  );
   const liveShown = liftRows(live, publicId, (row) => row.value, (row, value) => ({ ...row, value }), today, reveal);
   const myWorldRank = worldShown?.find((row) => row.id === publicId)?.rank ?? worldRank;
   const myDailyRank = dailyShown?.find((row) => row.id === publicId)?.rank ?? dailyRank;
