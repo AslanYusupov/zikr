@@ -275,20 +275,24 @@ export function QuranView() {
         window.clearTimeout(timer);
         attempt();
       };
-      timer = window.setTimeout(move, 20000);
+      timer = window.setTimeout(move, 9000);
       el.onerror = () => {
         if (mine !== playToken.current || el.error?.code === MediaError.MEDIA_ERR_ABORTED) return;
         move();
       };
-      el.addEventListener("playing", () => window.clearTimeout(timer), { once: true });
-      el.src = url;
-      void el.play().then(() => {
+      const ready = () => {
+        if (mine !== playToken.current) return;
         window.clearTimeout(timer);
-      }).catch((err: unknown) => {
+      };
+      el.addEventListener("canplay", ready, { once: true });
+      el.addEventListener("playing", ready, { once: true });
+      el.src = url;
+      void el.play().catch((err: unknown) => {
         if (mine !== playToken.current) return;
         const name = err && typeof err === "object" && "name" in err ? String((err as { name: string }).name) : "";
         if (name === "AbortError") return;
-        if (name === "NotAllowedError" && step === 1) {
+        if (name === "NotAllowedError") {
+          window.clearTimeout(timer);
           fail();
           return;
         }

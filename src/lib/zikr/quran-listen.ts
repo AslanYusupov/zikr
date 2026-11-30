@@ -68,13 +68,54 @@ function node(): HTMLAudioElement {
   return el;
 }
 
+const HOST_KEY = "zikr-audio-host";
+const hosts: Record<string, string> = {};
+let hostsRead = false;
+
+function hostOf(url: string) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "";
+  }
+}
+
+function knownHosts() {
+  if (hostsRead || typeof localStorage === "undefined") return hosts;
+  hostsRead = true;
+  try {
+    const raw = localStorage.getItem(HOST_KEY);
+    if (raw) Object.assign(hosts, JSON.parse(raw) as Record<string, string>);
+  } catch {
+    /* private mode */
+  }
+  return hosts;
+}
+
+function rememberHost(id: string, url: string) {
+  const host = hostOf(url);
+  if (!host) return;
+  knownHosts()[id] = host;
+  try {
+    localStorage.setItem(HOST_KEY, JSON.stringify(hosts));
+  } catch {
+    /* private mode */
+  }
+}
+
+function orderUrls(id: string, urls: string[]) {
+  const host = knownHosts()[id];
+  if (!host) return urls;
+  return [...urls.filter((url) => hostOf(url) === host), ...urls.filter((url) => hostOf(url) !== host)];
+}
+
 export function playListen(id: string, nextSurah: number, nextAyah: number, nextMode: ListenMode) {
   const el = node();
   const reciter = reciterById(id);
   const n = Math.min(114, Math.max(1, nextSurah));
   const count = ayahCount(n);
   const a = Math.min(count || 1, Math.max(1, nextAyah));
-  const urls = nextMode === "whole" ? reciter.files(n) : reciter.ayahs(n, a);
+  const urls = orderUrls(id, nextMode === "whole" ? reciter.files(n) : reciter.ayahs(n, a));
   const mine = ++token;
   let step = 0;
   want = true;
@@ -99,29 +140,35 @@ export function playListen(id: string, nextSurah: number, nextAyah: number, next
     step += 1;
     let moved = false;
     let timer = 0;
+    const ready = () => {
+      if (moved || mine !== token) return;
+      window.clearTimeout(timer);
+      rememberHost(id, url);
+    };
     const move = () => {
       if (moved || mine !== token) return;
       moved = true;
       window.clearTimeout(timer);
+      el.removeEventListener("canplay", ready);
+      el.removeEventListener("playing", ready);
       attempt();
     };
     el.onerror = () => {
       if (mine !== token || el.error?.code === MediaError.MEDIA_ERR_ABORTED) return;
       move();
     };
-    timer = window.setTimeout(move, 20000);
-    const begun = () => window.clearTimeout(timer);
-    el.addEventListener("playing", begun, { once: true });
+    timer = window.setTimeout(move, 9000);
+    el.addEventListener("canplay", ready, { once: true });
+    el.addEventListener("playing", ready, { once: true });
     el.src = url;
     void el.play().then(() => {
-      begun();
       if (mine !== token) return;
       if (!want) el.pause();
     }).catch((error: unknown) => {
       const name = error instanceof DOMException ? error.name : "";
       if (mine !== token || name === "AbortError") return;
       if (name === "NotAllowedError") {
-        begun();
+        window.clearTimeout(timer);
         useListen.setState({ playing: false });
         return;
       }
