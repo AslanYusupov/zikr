@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { dhikrById } from "@/lib/zikr/content";
-import { AzkarRead } from "./azkar-read";
 import { formatNum, todayKey, zikrWord } from "@/lib/zikr/format";
 import { questText } from "@/lib/zikr/quest-i18n";
 import { SUNNAH_QUESTS, sunnahQuestById, type SunnahQuest } from "@/lib/zikr/quests";
@@ -160,7 +159,7 @@ function DhikrSunnah({ id, lang, label }: { id: string; lang: LangId; label?: st
   const read = d.id === "sayyid" && line.full ? line.full : line.name;
   const smaller = lang === "ru" ? "Меньше" : lang === "ar" ? "أصغر" : lang === "id" ? "Lebih kecil" : lang === "tr" ? "Daha küçük" : lang === "ur" ? "چھوٹا" : "Smaller";
   const larger = lang === "ru" ? "Больше" : lang === "ar" ? "أكبر" : lang === "id" ? "Lebih besar" : lang === "tr" ? "Daha büyük" : lang === "ur" ? "بڑا" : "Larger";
-  const long = Boolean(d.azkar) || d.arabic.includes("\n") || d.arabic.length > 120;
+  const long = Boolean(d.azkar);
   return (
     <div className="mt-3 border-t border-line pt-3">
       <div className="flex items-center justify-between gap-2">
@@ -186,20 +185,14 @@ function DhikrSunnah({ id, lang, label }: { id: string; lang: LangId; label?: st
           </button>
         </div>
       </div>
-      {long ? (
-        <div className="surah-pick" style={{ fontSize: `${scale}rem` }}>
-          <AzkarRead arabic={d.arabic} name={read} />
-        </div>
-      ) : (
-        <>
+      <div className={long ? "sunnah-read" : undefined}>
       <p className="mt-2 whitespace-pre-line text-center font-arabic leading-loose text-fg" dir="rtl" lang="ar" style={{ fontSize: `${1.25 * scale}rem` }}>
         {d.arabic}
       </p>
       <p className="mt-2 text-center font-extrabold leading-snug text-fg" style={{ fontSize: `${0.95 * scale}rem` }}>
         {read}
       </p>
-        </>
-      )}
+      </div>
       {line.translation ? (
         <p className="mt-2 text-center leading-relaxed text-fg" style={{ fontSize: `${0.9 * scale}rem` }}>
           {line.translation}

@@ -3156,44 +3156,27 @@ html:is([data-theme=black],[data-theme=wine],[data-theme=ivory],[data-theme=rose
 }
 .phrase-read.phrase-surah,
 .phrase-read.phrase-surah .phrase-scroll {
-  max-height: min(38vh, 17rem);
+  max-height: min(30vh, 12.5rem);
 }
-.surah-read { text-align: center; }
-.surah-kicker {
-  margin: 0 0 .15rem;
-  color: var(--gold);
-  font-size: .72rem;
-  font-weight: 800;
-  letter-spacing: .03em;
-  line-height: 1.2;
+.phrase-read.phrase-surah .phrase-arabic {
+  line-height: 2.05;
+  overflow-wrap: break-word;
 }
-.surah-ayah {
-  margin: 0;
-  color: var(--fg);
-  font-family: Amiri, "Noto Naskh Arabic", "Times New Roman", serif;
-  font-size: 1.12rem;
+.phrase-read.phrase-surah .phrase-line {
+  margin-top: .35rem;
   font-weight: 700;
-  line-height: 1.95;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+.sunnah-read {
+  margin-top: .55rem;
+  padding: .85rem .8rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
   text-align: center;
 }
-.surah-bism {
-  margin-bottom: .2rem;
-  color: var(--gold);
-  font-size: 1.02rem;
-}
-.surah-reads { margin-top: .35rem; }
-.surah-tr {
-  margin: .12rem 0 0;
-  color: var(--fg);
-  font-size: .78rem;
-  font-weight: 700;
-  line-height: 1.35;
-  text-align: center;
-}
-.surah-pick { margin-top: .45rem; }
-.surah-pick .surah-ayah { font-size: 1.2em; line-height: 2; }
-.surah-pick .surah-bism { font-size: 1.05em; }
-.surah-pick .surah-tr { font-size: .82em; }
+.sunnah-read p:first-child { margin-top: 0; }
 .reminder,
 .reminder-scroll,
 .reminder-ar,

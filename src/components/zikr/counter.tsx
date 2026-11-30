@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { DHIKR, MILESTONES, QUOTES, REMEMBRANCE, RING_COLORS, dhikrById, rewardPoints } from "@/lib/zikr/content";
-import { AzkarRead } from "./azkar-read";
 import { ALLAH_NAMES } from "@/lib/zikr/names";
 import { sunnahQuestById } from "@/lib/zikr/quests";
 import { addDays, formatNum, todayKey, zikrWord } from "@/lib/zikr/format";
@@ -323,7 +322,7 @@ export function Counter({
   const name = showPhrase ? spoken.name : t(s.lang, "random");
   const read = showPhrase && phrase.id === "sayyid" && spoken.full ? spoken.full : name;
   const surahFace = showPhrase && Boolean(phrase.azkar);
-  const compact = showPhrase && !surahFace && (hasArabic ? arabic.length > 90 : name.length > 90);
+  const compact = showPhrase && (hasArabic ? arabic.length > 90 : name.length > 90);
   const totalReward = rewardPoints(s.total + s.quranLetters);
   const yesterday = s.days[addDays(day, -1)]?.total ?? 0;
   let prior = 0;
@@ -438,10 +437,6 @@ export function Counter({
             }}
           >
             <div className="phrase-scroll">
-            {surahFace ? (
-              <AzkarRead arabic={arabicShown} name={read} title={spoken.short} />
-            ) : (
-            <>
             {hasArabic ? (
             <p
               className={cn(
@@ -456,8 +451,6 @@ export function Counter({
             </p>
             ) : null}
             <p dir="ltr" className={cn("phrase-line text-fg", phrase.id === "sayyid" ? "text-sm" : !hasArabic ? "text-sm" : name.length > 90 ? "text-[0.68rem]" : name.length > 42 ? "text-xs" : "text-sm")}>{read}</p>
-            </>
-            )}
             {nameIndex >= 0 ? (
               virtue && showPhrase ? (
                 <div className="mt-1 text-xs leading-snug text-fg">
