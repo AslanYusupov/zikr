@@ -231,7 +231,7 @@ export function RatingView() {
       const slow = window.setTimeout(() => {
         if (settled || stop || mine !== ticket) return;
         ctrl.abort();
-      }, 12000);
+      }, 20000);
       const finish = (down: boolean) => {
         if (settled || mine !== ticket) return;
         settled = true;
