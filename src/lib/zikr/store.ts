@@ -189,7 +189,7 @@ function laterStamp<T extends { at: number } | null>(a: T, b: T): T {
 function canonicalPublicId(id: string): string {
   if (id === "88880455") return "96995742";
   if (id === "62012303") return "87278839";
-  if (id === "25574036" || id === "50170262" || id === "79475757" || id === "82261249" || id === "76760665" || id === "63528636" || id === "33762288" || id === "71763986" || id === "47465899") return "52812946";
+  if (id === "25574036" || id === "50170262" || id === "79475757" || id === "82261249" || id === "76760665" || id === "63528636" || id === "33762288" || id === "71763986" || id === "47465899" || id === "44181341") return "52812946";
   return id;
 }
 
@@ -481,6 +481,11 @@ function pinId(id: string) {
   }
 }
 
+export function rememberNumber() {
+  const id = canonicalPublicId(useZikr.getState().publicId);
+  if (/^\d{8}$/.test(id)) pinId(id);
+}
+
 function withPin(raw: string | null): string | null {
   const id = readPinnedId();
   if (!id) return raw;
@@ -745,10 +750,7 @@ const durableStorage = {
         }
       }
       if (!readPinnedId()) {
-        const recovered = await Promise.race([
-          recoverPin(),
-          new Promise<string>((resolve) => setTimeout(() => resolve(""), 2000)),
-        ]);
+        const recovered = await recoverPin();
         if (recovered) {
           pinId(recovered);
           local = withPin(local);
@@ -798,7 +800,10 @@ const durableStorage = {
     writeSnap(value);
     try {
       const id = (JSON.parse(value) as { state?: { publicId?: string } }).state?.publicId ?? "";
-      if (/^\d{8}$/.test(id)) pinId(id);
+      if (/^\d{8}$/.test(id)) {
+        const pinned = readPinnedId();
+        if (!(pinned && pinned !== canonicalPublicId(id) && next <= 0)) pinId(id);
+      }
     } catch {
       /* the count is already stored */
     }
@@ -941,16 +946,18 @@ export const useZikr = create<ZikrState & Actions>()(
       setPublicBoard: (v) => set({ publicBoard: v }),
       ensurePublicId: () => {
         const current = canonicalPublicId(get().publicId);
+        const pinned = readPinnedId();
+        if (pinned && (!/^\d{8}$/.test(current) || (get().total <= 0 && current !== pinned))) {
+          if (current !== pinned) set({ publicId: pinned });
+          pinId(pinned);
+          return pinned;
+        }
         if (/^\d{8}$/.test(current)) {
           if (current !== get().publicId) set({ publicId: current });
           pinId(current);
           return current;
         }
-        const pinned = readPinnedId();
-        if (pinned) {
-          set({ publicId: pinned });
-          return pinned;
-        }
+        if (!useZikr.persist.hasHydrated()) return "";
         const next = makePublicId();
         pinId(next);
         set({ publicId: next });

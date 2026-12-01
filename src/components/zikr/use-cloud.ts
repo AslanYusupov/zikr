@@ -287,6 +287,7 @@ export function useWorldSync(hydrated: boolean) {
 
     const push = async () => {
       const id = useZikr.getState().ensurePublicId();
+      if (!/^\d{8}$/.test(id)) return;
       const state = snapshot(useZikr.getState());
       if (state.total <= 0) return;
       const saved = await pushDevice({
@@ -324,7 +325,7 @@ export function useWorldSync(hydrated: boolean) {
   }, [hydrated, ensurePublicId]);
 
   useEffect(() => {
-    if (!hydrated || !linked || (publicId !== "52812946" && publicId !== "25574036" && publicId !== "50170262" && publicId !== "79475757" && publicId !== "82261249" && publicId !== "76760665" && publicId !== "63528636" && publicId !== "33762288" && publicId !== "71763986" && publicId !== "47465899")) return;
+    if (!hydrated || !linked || (publicId !== "52812946" && publicId !== "25574036" && publicId !== "50170262" && publicId !== "79475757" && publicId !== "82261249" && publicId !== "76760665" && publicId !== "63528636" && publicId !== "33762288" && publicId !== "71763986" && publicId !== "47465899" && publicId !== "44181341")) return;
     let stop = false;
     const day = todayKey();
     void savedScore({ data: { publicId, dayKey: day } })

@@ -1,5 +1,6 @@
 import { fetchNewest, fetchShellHtml } from "./mirror";
-export const APP_BUILD = "20261130-7";
+import { rememberNumber } from "./store";
+export const APP_BUILD = "20261201-1";
 
 const TRIED_KEY = "zikr-update-tried";
 
@@ -111,6 +112,11 @@ export async function pullUpdate(): Promise<string | null> {
 
 /** The open page stays. The new page is kept aside until the person taps. */
 export async function applyUpdate(mark: string) {
+  try {
+    rememberNumber();
+  } catch {
+    /* the number already saved stays */
+  }
   try {
     const cache = await caches.open("zikr-ok-v1");
     const pending = await cache.match("/pending.html");
