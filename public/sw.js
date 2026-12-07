@@ -67,11 +67,22 @@ async function siteHtml() {
   }
 }
 
-async function savedStamp(cache) {
+function filesOf(html) {
+  return [...new Set([...html.matchAll(/\/assets\/[A-Za-z0-9._-]+\.(?:js|css)/g)].map((match) => match[0]))].sort().join("|");
+}
+
+function fileMark(html) {
+  const files = filesOf(html);
+  let n = 0;
+  for (let i = 0; i < files.length; i += 1) n = (n * 33 + files.charCodeAt(i)) >>> 0;
+  return n.toString(36);
+}
+
+async function savedHtml(cache) {
   const saved = await cache.match("/index.html");
   if (!saved) return "";
   try {
-    return stampOf(await saved.text());
+    return await saved.text();
   } catch {
     return "";
   }
@@ -82,8 +93,9 @@ async function storeFresh(html) {
   const next = stampOf(html);
   if (!next) return "";
   const cache = await caches.open(SHELL);
-  const saved = await savedStamp(cache);
-  if (saved === next) return "";
+  const saved = await savedHtml(cache);
+  const sameFiles = saved && filesOf(saved) === filesOf(html);
+  if (stampOf(saved) === next && sameFiles) return "";
   const assets = [...new Set([...html.matchAll(/\/assets\/[A-Za-z0-9._-]+\.(?:js|css)/g)].map((match) => match[0]))];
   const missing = [];
   for (const src of assets) {
@@ -103,8 +115,10 @@ async function storeFresh(html) {
   } catch {
     return "";
   }
-  await cache.put(saved ? "/pending.html" : "/index.html", page(html));
-  return saved ? next : "";
+  const hadPage = Boolean(saved);
+  await cache.put(hadPage ? "/pending.html" : "/index.html", page(html));
+  if (!hadPage) return "";
+  return stampOf(saved) === next ? `${next}+${fileMark(html)}` : next;
 }
 
 async function openFresh(mark) {

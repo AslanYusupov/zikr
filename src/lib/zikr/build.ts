@@ -1,6 +1,6 @@
 import { fetchNewest, fetchShellHtml } from "./mirror";
 import { rememberNumber } from "./store";
-export const APP_BUILD = "20261201-1";
+export const APP_BUILD = "20261207-1";
 
 const TRIED_KEY = "zikr-update-tried";
 
@@ -60,13 +60,26 @@ export function publishedIsNewer(html: string): boolean {
   return here.some((src) => !live.includes(src));
 }
 
-/** `fresh` means a newer publish is on the server and its files can be saved. */
+function fileMark(html: string): string {
+  const files = [...html.matchAll(/\/assets\/[A-Za-z0-9._-]+\.(?:js|css)/g)].map((match) => match[0]).sort().join("|");
+  let n = 0;
+  for (let i = 0; i < files.length; i += 1) n = (n * 33 + files.charCodeAt(i)) >>> 0;
+  return n.toString(36);
+}
+
+/** The open page is behind when the stamp is newer, or the published files changed. */
+export function updateMark(html: string): string {
+  const stamp = buildStamp(html);
+  if (!stamp) return "";
+  if (buildIsNewer(stamp, pageBuild())) return stamp;
+  if (!publishedIsNewer(html)) return "";
+  return `${stamp}+${fileMark(html)}`;
+}
 export async function checkUpdate(): Promise<"same" | "fresh" | "stuck" | "unknown"> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "unknown";
   const html = await fetchShellHtml();
   if (!html) return "unknown";
-  if (!buildIsNewer(buildStamp(html), pageBuild())) return "same";
-  if (!publishedIsNewer(html)) return "same";
+  if (!updateMark(html)) return "same";
   const marker = assetScriptsIn(html).sort().join(",");
   try {
     if (sessionStorage.getItem(TRIED_KEY) === marker) return "stuck";
@@ -85,8 +98,8 @@ export async function pullUpdate(): Promise<string | null> {
   try {
     const found = await fetchNewest();
     if (!found) return null;
-    const mark = buildStamp(found.html);
-    if (!mark || !buildIsNewer(mark, pageBuild())) return null;
+    const mark = updateMark(found.html);
+    if (!mark) return null;
     const assets = [...new Set([...found.html.matchAll(/\/assets\/[A-Za-z0-9._-]+\.(?:js|css)/g)].map((match) => match[0]))];
     if (!assets.length) return null;
     const cache = await caches.open("zikr-ok-v1");
@@ -123,7 +136,7 @@ export async function applyUpdate(mark: string) {
     if (pending) {
       const html = await pending.text();
       const stamp = buildStamp(html);
-      if (stamp && (stamp === mark || buildIsNewer(stamp, pageBuild()))) {
+      if (stamp && (stamp === mark || mark.startsWith(`${stamp}+`) || buildIsNewer(stamp, pageBuild()) || publishedIsNewer(html))) {
         await cache.put("/index.html", new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } }));
       }
     }
