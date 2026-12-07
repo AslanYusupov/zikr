@@ -116,8 +116,9 @@ export function Shell() {
     if (!import.meta.env.PROD || !("serviceWorker" in navigator) || !("caches" in window)) return;
     let stop = false;
     const offer = (mark: string) => {
-      if (!mark || !buildIsNewer(mark, pageBuild())) return;
-      setUpdateMark(mark);
+      if (!mark) return;
+      const here = pageBuild();
+      if (!here || mark === here || mark.startsWith(`${here}+`) || buildIsNewer(mark, here)) setUpdateMark(mark);
     };
     const onUpdate = (event: MessageEvent) => {
       const data = event.data;

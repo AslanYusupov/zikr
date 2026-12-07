@@ -1,6 +1,6 @@
 import { fetchNewest, fetchShellHtml } from "./mirror";
 import { rememberNumber } from "./store";
-export const APP_BUILD = "20261207-1";
+export const APP_BUILD = "20261207-2";
 
 const TRIED_KEY = "zikr-update-tried";
 
