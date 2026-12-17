@@ -1,8 +1,7 @@
 import { useZikr } from "./store";
 
-let iosLabel: HTMLLabelElement | null = null;
+let iosInput: HTMLInputElement | null = null;
 let lastFire = 0;
-let lastKind = "";
 
 function vibrateOn() {
   try {
@@ -27,19 +26,26 @@ function isIos() {
 }
 
 function iosTick() {
-  if (!iosLabel || !iosLabel.isConnected) {
-    const label = document.createElement("label");
-    label.ariaHidden = "true";
-    label.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;opacity:0;overflow:hidden;pointer-events:none";
+  if (!iosInput || !iosInput.isConnected) {
     const input = document.createElement("input");
     input.type = "checkbox";
     input.tabIndex = -1;
     input.setAttribute("switch", "");
-    label.append(input);
-    (document.body || document.documentElement).append(label);
-    iosLabel = label;
+    input.setAttribute("aria-hidden", "true");
+    input.style.cssText = "position:fixed;left:0;top:0;width:44px;height:44px;opacity:0.02;border:0;margin:0;z-index:-1";
+    (document.body || document.documentElement).append(input);
+    iosInput = input;
   }
-  iosLabel.click();
+  iosInput.click();
+}
+
+function buzz() {
+  if (typeof navigator.vibrate !== "function") return false;
+  try {
+    return navigator.vibrate(30) !== false;
+  } catch {
+    return false;
+  }
 }
 
 export function triggerHaptic(from: boolean | "down" | "click" = "click") {
@@ -54,14 +60,12 @@ export function triggerHaptic(from: boolean | "down" | "click" = "click") {
       if (!forced && kind !== "click") return;
       if (!forced && now - lastFire < 280) return;
       lastFire = now;
-      lastKind = kind;
       iosTick();
       return;
     }
+    if (!forced && kind !== "click") return;
     if (!forced && now - lastFire < 280) return;
-    lastFire = now;
-    lastKind = kind;
-    if (typeof navigator.vibrate === "function") navigator.vibrate(12);
+    if (buzz()) lastFire = now;
   } catch {
     /* отклик не должен останавливать счёт */
   }
