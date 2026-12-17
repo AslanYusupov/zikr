@@ -229,11 +229,13 @@ export function Counter({
   const dhikrDrag = useRef<{ x: number; y: number; pointer: number; lx: number; ly: number } | null>(null);
   const dhikrSwiped = useRef(false);
   const [slide, setSlide] = useState<{ n: number; dir: "left" | "right" } | null>(null);
+  const [ios, setIos] = useState(false);
 
   useEffect(() => {
     quoteLive.current = true;
     setQuoteAt(Math.floor(Math.random() * QUOTES.length));
     setMaskStats(localStorage.getItem("zikr-stats-mask") === "1");
+    setIos(document.documentElement.dataset.os === "ios" || /iPhone|iPad|iPod/i.test(navigator.userAgent || ""));
   }, []);
 
   useEffect(() => {
@@ -246,8 +248,9 @@ export function Counter({
     return () => window.clearTimeout(timer);
   }, [s.showWisdom, quoteAt]);
 
-  function press(event?: { type?: string }) {
-    triggerHaptic(event?.type === "click" ? "click" : "down");
+  function press(event?: { type?: string; target?: EventTarget | null }) {
+    const fromSwitch = event?.target instanceof Element && !!event.target.closest(".ios-tap");
+    if (!fromSwitch) triggerHaptic(event?.type === "click" ? "click" : "down");
     if (document.querySelector(".sheet, .names-sheet, .celebrate")) return;
     const now = Date.now();
     const since = now - lastTap.current;
@@ -507,6 +510,7 @@ export function Counter({
                 onPointerDown={() => triggerHaptic("down")}
                 onClick={(event) => {
                   if (dhikrSwiped.current) return;
+                  if (event.target instanceof Element && event.target.closest(".ios-tap")) return;
                   triggerHaptic("click");
                   press(event);
                 }}
@@ -566,6 +570,24 @@ export function Counter({
                 {ripples.map((id) => (
                   <span key={id} className="ripple" />
                 ))}
+                {ios && s.vibrate ? (
+                  <label
+                    aria-hidden="true"
+                    className="ios-tap"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (dhikrSwiped.current) return;
+                      press(event);
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      ref={(node) => node?.setAttribute("switch", "")}
+                    />
+                  </label>
+                ) : null}
               </button>
               {quest && step && s.questUnder ? (
                 <button

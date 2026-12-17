@@ -27,16 +27,21 @@ function isIos() {
 
 function iosTick() {
   if (!iosInput || !iosInput.isConnected) {
+    const label = document.createElement("label");
+    label.setAttribute("aria-hidden", "true");
+    label.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden";
     const input = document.createElement("input");
     input.type = "checkbox";
     input.tabIndex = -1;
     input.setAttribute("switch", "");
     input.setAttribute("aria-hidden", "true");
-    input.style.cssText = "position:fixed;left:0;top:0;width:44px;height:44px;opacity:0.02;border:0;margin:0;z-index:-1";
-    (document.body || document.documentElement).append(input);
+    label.append(input);
+    (document.body || document.documentElement).append(label);
     iosInput = input;
   }
-  iosInput.click();
+  const label = iosInput.parentElement;
+  if (label instanceof HTMLLabelElement) label.click();
+  else iosInput.click();
 }
 
 function buzz() {

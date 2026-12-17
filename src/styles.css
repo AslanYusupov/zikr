@@ -2362,6 +2362,21 @@ html:is([data-theme=black],[data-theme=wine],[data-theme=ivory],[data-theme=rose
 .orb:active,.orb-hit {
   scale: .96;
 }
+.ios-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.ios-tap input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
 .orb-face {
   background: var(--orb);
   box-shadow: inset 0 0 0 1px var(--line);
