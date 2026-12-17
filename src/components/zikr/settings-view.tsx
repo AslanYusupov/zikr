@@ -553,12 +553,24 @@ function InstallApp({ lang }: { lang: LangId }) {
     const ua = navigator.userAgent;
     const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     setKind(ios ? "ios" : /Android/i.test(ua) ? "android" : "other");
+    const saved = (window as Window & { __zikrInstall?: InstallPrompt }).__zikrInstall;
+    if (saved) setReady(saved);
     const onPrompt = (event: Event) => {
       event.preventDefault();
-      setReady(event as InstallPrompt);
+      const prompt = event as InstallPrompt;
+      (window as Window & { __zikrInstall?: InstallPrompt }).__zikrInstall = prompt;
+      setReady(prompt);
+    };
+    const onSaved = () => {
+      const next = (window as Window & { __zikrInstall?: InstallPrompt }).__zikrInstall;
+      if (next) setReady(next);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("zikr-install", onSaved);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("zikr-install", onSaved);
+    };
   }, []);
 
   const steps = kind === "ios" ? t(lang, "installIos") : kind === "android" ? t(lang, "installAndroid") : t(lang, "installOther");

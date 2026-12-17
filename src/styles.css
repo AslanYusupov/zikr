@@ -4337,6 +4337,19 @@ html[data-os="ios"] .shell-main {
   html[data-os="ios"] header.safe-top .font-arabic { font-size: 1.05rem; }
   html[data-os="ios"] .stat-value { font-size: .78rem; }
 }
+html[data-os="ios"] body {
+  top: 0;
+  bottom: auto;
+  min-height: 0;
+  height: var(--app-h, 100svh) !important;
+  max-height: var(--app-h, 100svh) !important;
+}
+html[data-os="ios"] .app-frame,
+html[data-os="ios"] .app-column {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+}
 html[data-os="android"] {
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
