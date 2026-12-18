@@ -222,6 +222,7 @@ export function Counter({
   };
   const [wordTop, setWordTop] = useState("42%");
   const lastTap = useRef(0);
+  const stageRef = useRef<HTMLDivElement>(null);
   const dragY = useRef<number | null>(null);
   const quoteDrag = useRef<{ x: number; y: number } | null>(null);
   const quoteSwiped = useRef(false);
@@ -236,6 +237,30 @@ export function Counter({
     setQuoteAt(Math.floor(Math.random() * QUOTES.length));
     setMaskStats(localStorage.getItem("zikr-stats-mask") === "1");
     setIos(document.documentElement.dataset.os === "ios" || /iPhone|iPad|iPod/i.test(navigator.userAgent || ""));
+  }, []);
+
+  useEffect(() => {
+    const node = stageRef.current;
+    if (!node) return;
+    let touched = false;
+    const mark = () => {
+      touched = true;
+    };
+    const fit = () => {
+      const h = node.clientHeight;
+      if (h > 80) node.style.setProperty("--stage-h", `${h}px`);
+      if (!touched) node.scrollTop = 0;
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(node);
+    node.addEventListener("pointerdown", mark, { once: true });
+    const later = window.setTimeout(fit, 350);
+    return () => {
+      watch.disconnect();
+      node.removeEventListener("pointerdown", mark);
+      window.clearTimeout(later);
+    };
   }, []);
 
   useEffect(() => {
@@ -402,6 +427,7 @@ export function Counter({
     <div className="stage-wrap">
       <div
         className="stage stage-scroll"
+        ref={stageRef}
         onClick={(event) => {
           if (!s.screenTap) return;
           const node = event.target;

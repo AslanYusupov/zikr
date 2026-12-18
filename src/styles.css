@@ -2100,6 +2100,7 @@ html:is([data-theme=black],[data-theme=wine],[data-theme=ivory],[data-theme=rose
   min-width: 0;
   max-width: 100%;
   padding: .85rem 1rem 1.25rem;
+  overflow-anchor: none;
 }
 .history-row {
   align-items: center;
@@ -2128,17 +2129,18 @@ html:is([data-theme=black],[data-theme=wine],[data-theme=ivory],[data-theme=rose
   width: 100%;
   min-width: 0;
   height: auto;
-  min-height: 100%;
+  min-height: var(--stage-h, 68svh);
   display: flex;
   position: relative;
   overflow: hidden;
+  overflow-anchor: none;
 }
 .orb-slot {
   pointer-events: auto;
   flex: 1 1 auto;
   justify-content: center;
   align-items: center;
-  min-height: 0;
+  min-height: 7.25rem;
   padding: 2% 1.2rem 0;
   display: flex;
   position: relative;
