@@ -2075,15 +2075,20 @@ html:is([data-theme=black],[data-theme=wine],[data-theme=ivory],[data-theme=rose
   display: flex;
   position: relative;
 }
-.stage-scroll {
+.stage.stage-scroll {
+  position: absolute;
+  inset: 0;
+  display: block;
+  flex: none;
+  width: auto;
+  height: auto;
+  max-height: none;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   scrollbar-width: none;
-  width: 100%;
-  min-width: 0;
+  overflow-anchor: none;
   overflow-x: hidden;
   overflow-y: auto;
-  overflow-anchor: none;
 }
 .stage-scroll::-webkit-scrollbar {
   width: 4px;
@@ -2125,11 +2130,12 @@ html:is([data-theme=black],[data-theme=wine],[data-theme=ivory],[data-theme=rose
 .main-screen {
   touch-action: manipulation;
   flex-direction: column;
-  flex: 0 0 auto;
+  flex: none;
   width: 100%;
   min-width: 0;
-  height: auto;
-  min-height: var(--stage-h, 68svh);
+  height: var(--stage-h, 100%);
+  min-height: var(--stage-h, 100%);
+  box-sizing: border-box;
   display: flex;
   position: relative;
   overflow: hidden;

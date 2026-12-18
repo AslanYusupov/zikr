@@ -248,7 +248,14 @@ export function Counter({
     };
     const fit = () => {
       const h = node.clientHeight;
-      if (h > 80) node.style.setProperty("--stage-h", `${h}px`);
+      const screen = node.querySelector(".main-screen");
+      if (h > 80) {
+        node.style.setProperty("--stage-h", `${h}px`);
+        if (screen instanceof HTMLElement) {
+          screen.style.setProperty("height", `${h}px`, "important");
+          screen.style.setProperty("min-height", `${h}px`, "important");
+        }
+      }
       if (!touched) node.scrollTop = 0;
     };
     fit();
