@@ -158,7 +158,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(Promise.resolve());
+  event.waitUntil(self.clients.claim());
 });
 
 function keep(url) {

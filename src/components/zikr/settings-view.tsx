@@ -556,7 +556,6 @@ function InstallApp({ lang }: { lang: LangId }) {
     const saved = (window as Window & { __zikrInstall?: InstallPrompt }).__zikrInstall;
     if (saved) setReady(saved);
     const onPrompt = (event: Event) => {
-      event.preventDefault();
       const prompt = event as InstallPrompt;
       (window as Window & { __zikrInstall?: InstallPrompt }).__zikrInstall = prompt;
       setReady(prompt);
