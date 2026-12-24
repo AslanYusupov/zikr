@@ -119,11 +119,16 @@ export function randomStarPass() {
     const unit = value.endsWith("vw") ? "vw" : "vh";
     return `${(parseFloat(value) + (Math.random() * 2 - 1) * spread).toFixed(1)}${unit}`;
   };
+  const toPx = (value: string, axis: "x" | "y") => {
+    const n = parseFloat(value) || 0;
+    const size = axis === "x" ? window.innerWidth || 390 : window.visualViewport?.height || window.innerHeight || 800;
+    return `${Math.round((n / 100) * size)}px`;
+  };
   const pass = {
-    x: nudge(base.x, 7),
-    y: nudge(base.y, 5),
-    x2: nudge(base.x2, 7),
-    y2: nudge(base.y2, 5),
+    x: toPx(nudge(base.x, 7), "x"),
+    y: toPx(nudge(base.y, 5), "y"),
+    x2: toPx(nudge(base.x2, 7), "x"),
+    y2: toPx(nudge(base.y2, 5), "y"),
     dur: "0.78s",
   };
   return { pass, rot: flightAim(pass.x, pass.y, pass.x2, pass.y2) };
@@ -147,11 +152,16 @@ function TapStar() {
         const unit = value.endsWith("vw") ? "vw" : "vh";
         return `${(parseFloat(value) + (Math.random() * 2 - 1) * spread).toFixed(1)}${unit}`;
       };
+      const toPx = (value: string, axis: "x" | "y") => {
+        const n = parseFloat(value) || 0;
+        const size = axis === "x" ? window.innerWidth || 390 : window.visualViewport?.height || window.innerHeight || 800;
+        return `${Math.round((n / 100) * size)}px`;
+      };
       const pass = {
-        x: nudge(base.x, 7),
-        y: nudge(base.y, 5),
-        x2: nudge(base.x2, 7),
-        y2: nudge(base.y2, 5),
+        x: toPx(nudge(base.x, 7), "x"),
+        y: toPx(nudge(base.y, 5), "y"),
+        x2: toPx(nudge(base.x2, 7), "x"),
+        y2: toPx(nudge(base.y2, 5), "y"),
         dur: "0.78s",
       };
       try {

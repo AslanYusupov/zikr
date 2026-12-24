@@ -24,16 +24,10 @@ function floatWord(arabic: string) {
 }
 
 function RiseItem({ item }: { item: Rise }) {
-  const [go, setGo] = useState(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setGo(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
   return (
     <span
       className={cn(
         "rise",
-        go && "is-go",
         item.kind === "word" && "is-word",
         item.kind === "plus" && "is-plus",
         item.kind !== "word" && item.kind !== "plus" && `path-${item.path}`,
@@ -70,7 +64,7 @@ function RiseLayer({
 }) {
   useEffect(() => {
     const node = layerRef.current;
-    if (!node || document.documentElement.dataset.os !== "ios") return;
+    if (!node) return;
     const h = window.visualViewport?.height || window.innerHeight || 800;
     node.style.setProperty("--rise-y", `${Math.round(h * -0.3)}px`);
   }, [layerRef]);
