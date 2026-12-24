@@ -68,6 +68,12 @@ function RiseLayer({
   wordTop: string;
   layerRef: RefObject<HTMLDivElement | null>;
 }) {
+  useEffect(() => {
+    const node = layerRef.current;
+    if (!node || document.documentElement.dataset.os !== "ios") return;
+    const h = window.visualViewport?.height || window.innerHeight || 800;
+    node.style.setProperty("--rise-y", `${Math.round(h * -0.3)}px`);
+  }, [layerRef]);
   return (
     <div ref={layerRef} className="rise-layer" style={{ ["--word-top" as string]: wordTop }}>
       {rises.map((item) => (

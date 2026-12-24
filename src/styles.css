@@ -3091,6 +3091,39 @@ html:is([data-theme=black],[data-theme=wine],[data-theme=ivory],[data-theme=rose
   animation: 3.2s forwards rise-fade;
   transform: translate(-50%,-30vh);
 }
+html[data-os="ios"] .rise-layer {
+  contain: none;
+  overflow: hidden;
+  transform: translateZ(0);
+}
+html[data-os="ios"] .rise.is-word,
+html[data-os="ios"] .rise.is-word.is-go {
+  opacity: 0;
+  transition: none;
+  transform: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  animation: 3.2s cubic-bezier(.16,.84,.24,1) both rise-word-ios;
+}
+html[data-os="ios"] .rise-word {
+  transform: translateZ(0);
+}
+@keyframes rise-word-ios {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 0, 0);
+  }
+  16% {
+    opacity: 1;
+  }
+  74% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-50%, var(--rise-y, -250px), 0);
+  }
+}
 .rise-word {
   font-family: var(--font-arabic);
   color: #fff;
